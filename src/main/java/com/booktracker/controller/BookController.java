@@ -78,9 +78,13 @@ public class BookController {
 
     @PostMapping("/settings")
     public String updateSettings(@RequestParam String libraryName,
-                                 @RequestParam int defaultLoanDays) {
+                                 @RequestParam int defaultLoanDays,
+                                 @RequestParam(defaultValue = "false") boolean darkMode,
+                                 @RequestParam(defaultValue = "false") boolean compactView) {
         bookService.getSettings().setLibraryName(libraryName);
         bookService.getSettings().setDefaultLoanDays(defaultLoanDays);
+        bookService.getSettings().setDarkMode(darkMode);
+        bookService.getSettings().setCompactView(compactView);
         return "redirect:/settings";
     }
 }

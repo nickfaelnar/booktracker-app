@@ -8,9 +8,11 @@
         label { display: block; margin-top: 1rem; font-weight: 600; }
         input { width: 100%; padding: 0.5rem; margin-top: 0.25rem; }
         .btn-primary { margin-top: 1.5rem; padding: 0.5rem 1rem; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        :root { --bg-primary: #ffffff; --surface-elevated: #f9fafb; --text-muted: #4b5563; }
+        body.dark-mode { --bg-primary: #111827; --surface-elevated: #1f2937; --text-muted: #9ca3af; background: var(--bg-primary); color: #f9fafb; }
     </style>
 </head>
-<body>
+<body th:classappend="${(settings.darkMode ? 'dark-mode ' : '') + (settings.compactView ? 'compact-view' : '')}">
 <h1>Settings</h1>
 <p><a href="/">Back to Library</a></p>
 <form method="post" action="/settings">
@@ -19,6 +21,9 @@
 
     <label for="defaultLoanDays">Borrowing Window (days)</label>
     <input id="defaultLoanDays" type="number" name="defaultLoanDays" th:value="${settings.defaultLoanDays}" min="1" required>
+
+        <label><input type="checkbox" name="darkMode" th:checked="${settings.darkMode}" style="width:auto;"> Dark Mode</label>
+    <label><input type="checkbox" name="compactView" th:checked="${settings.compactView}" style="width:auto;"> Compact View</label>
 
     <button type="submit" class="btn-primary">Save Settings</button>
 </form>
