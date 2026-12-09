@@ -17,17 +17,17 @@ public class BookService {
     private final LibrarySettings settings = new LibrarySettings();
 
     public BookService() {
-        seedInitialData();
+        loadDefaultCatalog();
     }
 
-    private void seedInitialData() {
+    private void loadDefaultCatalog() {
         addBook("The Pragmatic Programmer", "David Thomas & Andrew Hunt", "978-0135957059", "Technology");
         addBook("Clean Code", "Robert C. Martin", "978-0132350884", "Technology");
         addBook("Design Patterns", "Erich Gamma et al.", "978-0201633610", "Technology");
     }
 
     public List<Book> searchBooks(String query, String genre, boolean showArchived) {
-        String normalized = normalizeQuery(query);
+        String normalized = BookValidationHelper.sanitizeSearchInput(query);
         return catalog.stream()
                 .filter(b -> b.isArchived() == showArchived)
                 .filter(b -> genre == null || genre.isBlank() || b.getGenre().equalsIgnoreCase(genre))
@@ -43,9 +43,7 @@ public class BookService {
                 .toList();
     }
 
-    private String normalizeQuery(String query) {
-        return query == null ? "" : query.trim().toLowerCase();
-    }
+
 
     public Optional<Book> findById(Long id) {
         return catalog.stream().filter(b -> b.getId().equals(id)).findFirst();
