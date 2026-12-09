@@ -50,6 +50,10 @@ public class BookService {
         return book;
     }
 
+    public void updateRating(Long id, int rating) {
+        findById(id).ifPresent(b -> b.setRating(rating));
+    }
+
     public void archiveBook(Long id) {
         findById(id).ifPresent(book -> book.setArchived(true));
     }
@@ -71,12 +75,13 @@ public class BookService {
     }
 
     public String exportCsv() {
-        StringBuilder sb = new StringBuilder("ID,Title,Author,ISBN,Status,Borrower,DueDate\n");
-        for (Book b : catalog) {
+        StringBuilder sb = new StringBuilder("ID,Title,Author,ISBN,Rating,Status,Borrower,DueDate\n");
+        List<Book> limited = catalog.stream().limit(500).toList();
+        for (Book b : limited) {
             sb.append(b.getId()).append(",")
               .append(escapeCsv(b.getTitle())).append(",")
               .append(escapeCsv(b.getAuthor())).append(",")
-              .append(escapeCsv(b.getIsbn())).append(",")
+              .append(escapeCsv(b.getIsbn())).append(",").append(b.getRating()).append(",")
               .append(b.isCheckedOut() ? "Checked Out" : "Available").append(",")
               .append(escapeCsv(b.getBorrowerName())).append(",")
               .append(b.getDueDate() != null ? b.getDueDate() : "").append("\n");

@@ -11,6 +11,7 @@ public class Book {
     private String borrowerName;
     private LocalDate dueDate;
     private boolean archived;
+    private int rating = 3;
 
     public Book() {}
 
@@ -45,4 +46,7 @@ public class Book {
 
     public boolean isArchived() { return archived; }
     public void setArchived(boolean archived) { this.archived = archived; }
+
+    public int getRating() { return rating; }
+    public void setRating(int rating) { this.rating = Math.max(1, Math.min(5, rating)); }
 }

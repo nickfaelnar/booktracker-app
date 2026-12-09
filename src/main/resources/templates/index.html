@@ -51,6 +51,7 @@
         <th>Title</th>
         <th>Author</th>
         <th>ISBN</th>
+        <th>Rating</th>
         <th>Status</th>
         <th>Actions</th>
     </tr>
@@ -60,6 +61,13 @@
         <td th:text="${book.title}">Title</td>
         <td th:text="${book.author}">Author</td>
         <td th:text="${book.isbn}">ISBN</td>
+        <td>
+            <form method="post" th:action="@{/books/{id}/rate(id=${book.id})}" style="display:inline;">
+                <select name="rating" onchange="this.form.submit()">
+                    <option th:each="r : ${#numbers.sequence(1, 5)}" th:value="${r}" th:text="${r} + ' / 5'" th:selected="${book.rating == r}"></option>
+                </select>
+            </form>
+        </td>
         <td>
             <span th:if="${!book.checkedOut}" class="status-available">Available</span>
             <span th:if="${book.checkedOut}" class="status-checked-out"

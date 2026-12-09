@@ -53,6 +53,12 @@ public class BookController {
         return "redirect:/";
     }
 
+    @PostMapping("/books/{id}/rate")
+    public String rateBook(@PathVariable Long id, @RequestParam int rating) {
+        bookService.updateRating(id, rating);
+        return "redirect:/";
+    }
+
     @GetMapping("/books/export")
     public ResponseEntity<String> exportBooks() {
         return ResponseEntity.ok()
