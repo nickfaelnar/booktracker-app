@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${settings.libraryName}">My Personal Library</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        nav a { margin-left: 1rem; text-decoration: none; color: #2563eb; font-weight: 500; }
+        .card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #e5e7eb; }
+        .btn { padding: 0.4rem 0.75rem; border: 1px solid #d1d5db; border-radius: 4px; background: #fff; cursor: pointer; }
+        .btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+        .status-available { color: #059669; font-weight: 600; }
+        .status-checked-out { color: #d97706; font-weight: 600; }
+    </style>
+</head>
+<body>
+<header>
+    <h1 th:text="${settings.libraryName}">My Personal Library</h1>
+    <nav>
+        <a href="/">Library</a>
+        <a href="/books/export">Export CSV</a>
+        <a href="/settings">Settings</a>
+    </nav>
+</header>
+
+<section class="card">
+    <h2>Add a Book</h2>
+    <form method="post" action="/books">
+        <input type="text" name="title" placeholder="Book Title" required>
+        <input type="text" name="author" placeholder="Author" required>
+        <input type="text" name="isbn" placeholder="ISBN" required>
+        <button type="submit" class="btn btn-primary">Add Book</button>
+    </form>
+</section>
+
+<section class="card">
+    <form method="get" action="/">
+        <input type="text" name="q" th:value="${query}" placeholder="Search by title or author...">
+        <button type="submit" class="btn">Search</button>
+    </form>
+</section>
+
+<table>
+    <thead>
+    <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>ISBN</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="book : ${books}">
+        <td th:text="${book.title}">Title</td>
+        <td th:text="${book.author}">Author</td>
+        <td th:text="${book.isbn}">ISBN</td>
+        <td>
+            <span th:if="${!book.checkedOut}" class="status-available">Available</span>
+            <span th:if="${book.checkedOut}" class="status-checked-out"
+                  th:text="'Checked Out to ' + ${book.borrowerName} + ' (Due ' + ${book.dueDate} + ')'">Checked Out</span>
+        </td>
+        <td>
+            <form th:if="${!book.checkedOut}" method="post" th:action="@{/books/{id}/lend(id=${book.id})}" style="display:inline;">
+                <input type="text" name="borrowerName" placeholder="Borrower" required style="width:90px;">
+                <button type="submit" class="btn">Lend</button>
+            </form>
+            <form th:if="${book.checkedOut}" method="post" th:action="@{/books/{id}/return(id=${book.id})}" style="display:inline;">
+                <button type="submit" class="btn">Return</button>
+            </form>
+            <form method="post" th:action="@{/books/{id}/delete(id=${book.id})}" style="display:inline;">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

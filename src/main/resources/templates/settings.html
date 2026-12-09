@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Library Settings</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+        label { display: block; margin-top: 1rem; font-weight: 600; }
+        input { width: 100%; padding: 0.5rem; margin-top: 0.25rem; }
+        .btn-primary { margin-top: 1.5rem; padding: 0.5rem 1rem; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<h1>Settings</h1>
+<p><a href="/">Back to Library</a></p>
+<form method="post" action="/settings">
+    <label for="libraryName">Library Name</label>
+    <input id="libraryName" type="text" name="libraryName" th:value="${settings.libraryName}" required>
+
+    <label for="defaultLoanDays">Loan Duration (days)</label>
+    <input id="defaultLoanDays" type="number" name="defaultLoanDays" th:value="${settings.defaultLoanDays}" min="1" required>
+
+    <button type="submit" class="btn-primary">Save Settings</button>
+</form>
+</body>
+</html>

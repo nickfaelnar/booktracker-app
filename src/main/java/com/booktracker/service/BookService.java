@@ -1,0 +1,96 @@
+package com.booktracker.service;
+
+import com.booktracker.model.Book;
+import com.booktracker.model.LibrarySettings;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
+
+@Service
+public class BookService {
+    private final List<Book> catalog = new ArrayList<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
+    private final LibrarySettings settings = new LibrarySettings();
+
+    public BookService() {
+        seedInitialData();
+    }
+
+    private void seedInitialData() {
+        addBook("The Pragmatic Programmer", "David Thomas & Andrew Hunt", "978-0135957059");
+        addBook("Clean Code", "Robert C. Martin", "978-0132350884");
+        addBook("Design Patterns", "Erich Gamma et al.", "978-0201633610");
+    }
+
+    public List<Book> searchBooks(String query) {
+        String normalized = normalizeQuery(query);
+        if (normalized.isEmpty()) {
+            return new ArrayList<>(catalog);
+        }
+        return catalog.stream()
+                .filter(b -> b.getTitle().toLowerCase().contains(normalized)
+                        || b.getAuthor().toLowerCase().contains(normalized))
+                .toList();
+    }
+
+    private String normalizeQuery(String query) {
+        return query == null ? "" : query.trim().toLowerCase();
+    }
+
+    public Optional<Book> findById(Long id) {
+        return catalog.stream().filter(b -> b.getId().equals(id)).findFirst();
+    }
+
+    public Book addBook(String title, String author, String isbn) {
+        Book book = new Book(idGenerator.getAndIncrement(), title, author, isbn);
+        catalog.add(book);
+        return book;
+    }
+
+    public void deleteBook(Long id) {
+        catalog.removeIf(b -> b.getId().equals(id));
+    }
+
+    public void lendBook(Long id, String borrowerName) {
+        findById(id).ifPresent(book -> {
+            book.setCheckedOut(true);
+            book.setBorrowerName(borrowerName);
+            book.setDueDate(LocalDate.now().plusDays(settings.getDefaultLoanDays()));
+        });
+    }
+
+    public void returnBook(Long id) {
+        findById(id).ifPresent(book -> {
+            book.setCheckedOut(false);
+            book.setBorrowerName(null);
+            book.setDueDate(null);
+        });
+    }
+
+    public String exportCsv() {
+        StringBuilder sb = new StringBuilder("ID,Title,Author,ISBN,Status,Borrower,DueDate\n");
+        for (Book b : catalog) {
+            sb.append(b.getId()).append(",")
+              .append(escapeCsv(b.getTitle())).append(",")
+              .append(escapeCsv(b.getAuthor())).append(",")
+              .append(escapeCsv(b.getIsbn())).append(",")
+              .append(b.isCheckedOut() ? "Checked Out" : "Available").append(",")
+              .append(escapeCsv(b.getBorrowerName())).append(",")
+              .append(b.getDueDate() != null ? b.getDueDate() : "").append("\n");
+        }
+        return sb.toString();
+    }
+
+    private String escapeCsv(String val) {
+        if (val == null) return "";
+        return "\"" + val.replace("\"", "\"\"") + "\"";
+    }
+
+    public LibrarySettings getSettings() {
+        return settings;
+    }
+}
