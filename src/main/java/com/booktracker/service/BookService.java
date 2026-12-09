@@ -21,18 +21,25 @@ public class BookService {
     }
 
     private void seedInitialData() {
-        addBook("The Pragmatic Programmer", "David Thomas & Andrew Hunt", "978-0135957059");
-        addBook("Clean Code", "Robert C. Martin", "978-0132350884");
-        addBook("Design Patterns", "Erich Gamma et al.", "978-0201633610");
+        addBook("The Pragmatic Programmer", "David Thomas & Andrew Hunt", "978-0135957059", "Technology");
+        addBook("Clean Code", "Robert C. Martin", "978-0132350884", "Technology");
+        addBook("Design Patterns", "Erich Gamma et al.", "978-0201633610", "Technology");
     }
 
-    public List<Book> searchBooks(String query, boolean showArchived) {
+    public List<Book> searchBooks(String query, String genre, boolean showArchived) {
         String normalized = normalizeQuery(query);
         return catalog.stream()
                 .filter(b -> b.isArchived() == showArchived)
-                .filter(b -> normalized.isEmpty()
-                        || b.getTitle().toLowerCase().contains(normalized)
-                        || b.getAuthor().toLowerCase().contains(normalized))
+                .filter(b -> genre == null || genre.isBlank() || b.getGenre().equalsIgnoreCase(genre))
+                .filter(b -> {
+                    if (normalized.isEmpty()) return true;
+                    if (normalized.startsWith("tag:")) {
+                        String tag = normalized.substring(4).trim();
+                        return b.getGenre().toLowerCase().contains(tag);
+                    }
+                    return b.getTitle().toLowerCase().contains(normalized)
+                            || b.getAuthor().toLowerCase().contains(normalized);
+                })
                 .toList();
     }
 
@@ -44,8 +51,9 @@ public class BookService {
         return catalog.stream().filter(b -> b.getId().equals(id)).findFirst();
     }
 
-    public Book addBook(String title, String author, String isbn) {
+    public Book addBook(String title, String author, String isbn, String genre) {
         Book book = new Book(idGenerator.getAndIncrement(), title, author, isbn);
+        if (genre != null && !genre.isBlank()) book.setGenre(genre);
         catalog.add(book);
         return book;
     }

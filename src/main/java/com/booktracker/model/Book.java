@@ -12,6 +12,7 @@ public class Book {
     private LocalDate dueDate;
     private boolean archived;
     private int rating = 3;
+    private String genre = "General";
 
     public Book() {}
 
@@ -46,6 +47,9 @@ public class Book {
 
     public boolean isArchived() { return archived; }
     public void setArchived(boolean archived) { this.archived = archived; }
+
+    public String getGenre() { return genre; }
+    public void setGenre(String genre) { this.genre = genre; }
 
     public int getRating() { return rating; }
     public void setRating(int rating) { this.rating = Math.max(1, Math.min(5, rating)); }

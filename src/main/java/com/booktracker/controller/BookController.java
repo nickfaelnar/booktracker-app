@@ -18,10 +18,12 @@ public class BookController {
 
     @GetMapping("/")
     public String home(@RequestParam(required = false) String q,
+                       @RequestParam(required = false) String genre,
                        @RequestParam(defaultValue = "false") boolean archived,
                        Model model) {
-        model.addAttribute("books", bookService.searchBooks(q, archived));
+        model.addAttribute("books", bookService.searchBooks(q, genre, archived));
         model.addAttribute("query", q == null ? "" : q);
+        model.addAttribute("genre", genre == null ? "" : genre);
         model.addAttribute("showArchived", archived);
         model.addAttribute("settings", bookService.getSettings());
         return "index";
@@ -30,8 +32,9 @@ public class BookController {
     @PostMapping("/books")
     public String addBook(@RequestParam String title,
                           @RequestParam String author,
-                          @RequestParam String isbn) {
-        bookService.addBook(title, author, isbn);
+                          @RequestParam String isbn,
+                          @RequestParam(defaultValue = "General") String genre) {
+        bookService.addBook(title, author, isbn, genre);
         return "redirect:/";
     }
 
