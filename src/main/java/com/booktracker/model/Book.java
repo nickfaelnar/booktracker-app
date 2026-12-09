@@ -10,6 +10,7 @@ public class Book {
     private boolean checkedOut;
     private String borrowerName;
     private LocalDate dueDate;
+    private boolean archived;
 
     public Book() {}
 
@@ -41,4 +42,7 @@ public class Book {
 
     public LocalDate getDueDate() { return dueDate; }
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+
+    public boolean isArchived() { return archived; }
+    public void setArchived(boolean archived) { this.archived = archived; }
 }

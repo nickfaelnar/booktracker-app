@@ -26,13 +26,12 @@ public class BookService {
         addBook("Design Patterns", "Erich Gamma et al.", "978-0201633610");
     }
 
-    public List<Book> searchBooks(String query) {
+    public List<Book> searchBooks(String query, boolean showArchived) {
         String normalized = normalizeQuery(query);
-        if (normalized.isEmpty()) {
-            return new ArrayList<>(catalog);
-        }
         return catalog.stream()
-                .filter(b -> b.getTitle().toLowerCase().contains(normalized)
+                .filter(b -> b.isArchived() == showArchived)
+                .filter(b -> normalized.isEmpty()
+                        || b.getTitle().toLowerCase().contains(normalized)
                         || b.getAuthor().toLowerCase().contains(normalized))
                 .toList();
     }
@@ -51,8 +50,8 @@ public class BookService {
         return book;
     }
 
-    public void deleteBook(Long id) {
-        catalog.removeIf(b -> b.getId().equals(id));
+    public void archiveBook(Long id) {
+        findById(id).ifPresent(book -> book.setArchived(true));
     }
 
     public void lendBook(Long id, String borrowerName) {

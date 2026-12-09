@@ -22,6 +22,7 @@
     <h1 th:text="${settings.libraryName}">My Personal Library</h1>
     <nav>
         <a href="/">Library</a>
+        <a href="/?archived=true">Archived</a>
         <a href="/books/export">Export CSV</a>
         <a href="/settings">Settings</a>
     </nav>
@@ -72,8 +73,8 @@
             <form th:if="${book.checkedOut}" method="post" th:action="@{/books/{id}/return(id=${book.id})}" style="display:inline;">
                 <button type="submit" class="btn">Return</button>
             </form>
-            <form method="post" th:action="@{/books/{id}/delete(id=${book.id})}" style="display:inline;">
-                <button type="submit" class="btn btn-danger">Delete</button>
+            <form method="post" th:action="@{/books/{id}/archive(id=${book.id})}" style="display:inline;">
+                <button type="submit" class="btn">Archive</button>
             </form>
         </td>
     </tr>
