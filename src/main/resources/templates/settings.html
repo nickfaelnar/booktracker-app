@@ -17,7 +17,7 @@
     <label for="libraryName">Library Name</label>
     <input id="libraryName" type="text" name="libraryName" th:value="${settings.libraryName}" required>
 
-    <label for="defaultLoanDays">Loan Duration (days)</label>
+    <label for="defaultLoanDays">Borrowing Window (days)</label>
     <input id="defaultLoanDays" type="number" name="defaultLoanDays" th:value="${settings.defaultLoanDays}" min="1" required>
 
     <button type="submit" class="btn-primary">Save Settings</button>

@@ -2,7 +2,7 @@ package com.booktracker.model;
 
 public class LibrarySettings {
     private String libraryName = "My Personal Library";
-    private int defaultLoanDays = 14;
+    private int defaultLoanDays = 21;
 
     public String getLibraryName() { return libraryName; }
     public void setLibraryName(String libraryName) { this.libraryName = libraryName; }
