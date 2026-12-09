@@ -80,20 +80,19 @@
             </form>
         </td>
         <td>
-            <span th:if="${!book.checkedOut}" class="status-available">Available</span>
-            <span th:if="${book.checkedOut}" class="status-checked-out"
-                  th:text="'Checked Out to ' + ${book.borrowerName} + ' (Due ' + ${book.dueDate} + ')'">Checked Out</span>
+            <span th:if="${!book.checkedOut}" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#059669;"></span>
+            <span th:if="${book.checkedOut}" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;"></span>
         </td>
         <td>
             <form th:if="${!book.checkedOut}" method="post" th:action="@{/books/{id}/lend(id=${book.id})}" style="display:inline;">
                 <input type="text" name="borrowerName" placeholder="Borrower" required style="width:90px;">
-                <button type="submit" class="btn">Lend</button>
+                <button type="submit" class="btn">&#8644;</button>
             </form>
             <form th:if="${book.checkedOut}" method="post" th:action="@{/books/{id}/return(id=${book.id})}" style="display:inline;">
-                <button type="submit" class="btn">Return</button>
+                <button type="submit" class="btn">&#8617;</button>
             </form>
             <form method="post" th:action="@{/books/{id}/archive(id=${book.id})}" style="display:inline;">
-                <button type="submit" class="btn">Archive</button>
+                <button type="submit" class="btn">&#128230;</button>
             </form>
         </td>
     </tr>
